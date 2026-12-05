@@ -1,0 +1,46 @@
+{
+  "root_paths": [
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    ".github/CODEOWNERS",
+    ".github/ISSUE_TEMPLATE",
+    ".github/pull_request_template.md",
+    ".github/workflows/instruction-protection.yml",
+    "mentor",
+    "learning",
+    "templates",
+    "tools/instruction-guard"
+  ],
+  "names_anywhere": [
+    "AGENTS.md",
+    "AGENTS.override.md",
+    "CLAUDE.md",
+    "CLAUDE.local.md",
+    "GEMINI.md",
+    "KIMI.md",
+    "QWEN.md",
+    "opencode.json",
+    "opencode.jsonc",
+    ".agents",
+    ".claude",
+    ".clinerules",
+    ".codex",
+    ".continue",
+    ".cursor",
+    ".cursorrules",
+    ".gemini",
+    ".kimi",
+    ".opencode",
+    ".qwen",
+    ".roo",
+    ".windsurf",
+    ".windsurfrules"
+  ],
+  "paths_anywhere": [
+    ".github/agents",
+    ".github/copilot-instructions.md",
+    ".github/instructions",
+    ".github/prompts"
+  ]
+}

@@ -1,0 +1,50 @@
+name: Instruction protection
+
+on:
+  pull_request_target:
+    branches: [master]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: instruction-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare paths using the base policy
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+
+          scratch=$(mktemp -d "$RUNNER_TEMP/instruction-guard.XXXXXXXX")
+          trap 'rm -rf "$scratch"' EXIT
+          git init --quiet "$scratch/objects"
+          cd "$scratch/objects"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git fetch --quiet --no-tags origin \
+              "$BASE_SHA:refs/guard/base" "refs/pull/$PR_NUMBER/head:refs/guard/head"
+          unset GH_TOKEN auth
+          test "$(git rev-parse refs/guard/base)" = "$BASE_SHA"
+          test "$(git rev-parse refs/guard/head)" = "$HEAD_SHA"
+
+          # Fetches Git objects only. Neither branch is checked out.
+          git show "$BASE_SHA:tools/instruction-guard/guard.py" > "$scratch/guard.py"
+          git show "$BASE_SHA:tools/instruction-guard/policy.json" > "$scratch/policy.json"
+          python3 -I "$scratch/guard.py" --policy "$scratch/policy.json" between "$BASE_SHA" "$HEAD_SHA"

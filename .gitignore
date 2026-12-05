@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+node_modules/
+dist/
+__pycache__/
+
+# Личная заметка для продолжения занятия
+/session-context.local.md

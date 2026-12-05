@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+error() {
+  printf '%s\n' INSTRUCTION_PROTECTION_ERROR \
+    'Не удалось прочитать доверенную проверку. Проверьте git fetch origin или обратитесь к владельцу.' >&2
+  exit 2
+}
+
+trusted=$(git rev-parse --verify 'refs/remotes/origin/master^{commit}') || error
+scratch=$(mktemp -d) || error
+trap 'rm -rf "$scratch"' EXIT
+base_path=tools/instruction-guard
+git show "$trusted:$base_path/guard.py" > "$scratch/guard.py" || error
+git show "$trusted:$base_path/policy.json" > "$scratch/policy.json" || error
+python3 -I "$scratch/guard.py" --policy "$scratch/policy.json" staged
